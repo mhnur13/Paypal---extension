@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PayPal Invite Runner</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        padding: 10px;
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e3a8a 45%,
+          #5b21b6 100%
+        );
+        color: #f8fafc;
+      }
+
+      .app-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        background: linear-gradient(90deg, #93c5fd, #c4b5fd, #ffffff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .zoom-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 5px;
+        border-radius: 8px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(196, 181, 253, 0.25);
+      }
+
+      .zoom-btn {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        font-size: 12px;
+        line-height: 1;
+        border-radius: 6px;
+        background: linear-gradient(180deg, #60a5fa 0%, #4f46e5 100%);
+        color: #fff;
+        box-shadow: 0 2px 0 #312e81;
+      }
+
+      .zoom-label {
+        min-width: 36px;
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #e2e8f0;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .stats-box {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(147, 197, 253, 0.25);
+        border-radius: 10px;
+        padding: 8px 5px;
+        margin-bottom: 10px;
+        text-align: center;
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+      }
+
+      .stat-label {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: #cbd5e1;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .stat-value {
+        font-size: 15px;
+        font-weight: 800;
+        color: #f8fafc;
+      }
+
+      .stat-value.done {
+        color: #4ade80;
+      }
+
+      .stat-value.deleted {
+        color: #fb7185;
+      }
+
+      .stat-value.left {
+        color: #60a5fa;
+      }
+
+      .label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 10px 0 4px;
+      }
+
+      label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin: 10px 0 4px;
+      }
+
+      .label-row label {
+        margin: 0;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        font-size: 11px;
+        color: #e2e8f0;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px dashed rgba(196, 181, 253, 0.45);
+        border-radius: 8px;
+        padding: 6px;
+      }
+
+      input[type="file"]::file-selector-button {
+        border: none;
+        padding: 4px 8px;
+        margin-right: 6px;
+        border-radius: 6px;
+        background: linear-gradient(180deg, #60a5fa, #4f46e5);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #312e81;
+      }
+
+      textarea,
+      input[type="number"] {
+        width: 100%;
+        padding: 8px 9px;
+        border: 1px solid rgba(196, 181, 253, 0.3);
+        border-radius: 8px;
+        font-size: 12.5px;
+        background: rgba(15, 23, 42, 0.65);
+        color: #f8fafc;
+        outline: none;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      textarea:focus,
+      input[type="number"]:focus {
+        border-color: #818cf8;
+        box-shadow:
+          inset 0 2px 5px rgba(0, 0, 0, 0.3),
+          0 0 0 2px rgba(129, 140, 248, 0.35);
+      }
+
+      textarea {
+        height: 120px;
+        resize: vertical;
+        font-family: Consolas, monospace;
+        line-height: 1.35;
+      }
+
+      textarea::placeholder {
+        color: #94a3b8;
+      }
+
+      .mini-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      button {
+        border: none;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 0.2px;
+        transition:
+          transform 0.1s ease,
+          box-shadow 0.1s ease,
+          filter 0.15s ease;
+      }
+
+      button:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(3px);
+      }
+
+      .mini-btn {
+        flex: none;
+        padding: 4px 8px;
+        font-size: 10.5px;
+        border-radius: 7px;
+      }
+
+      #copyEmailsBtn {
+        background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+        color: #ffffff;
+        box-shadow:
+          0 3px 0 #0c4a6e,
+          0 5px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      #clearEmailsBtn {
+        background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+        color: #ffffff;
+        box-shadow:
+          0 3px 0 #7f1d1d,
+          0 5px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      #undoEmailsBtn {
+        background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+        color: #ffffff;
+        box-shadow:
+          0 3px 0 #4c1d95,
+          0 5px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      #undoEmailsBtn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: 0 2px 0 #334155;
+      }
+
+      #resetBtn {
+        background: linear-gradient(180deg, #c4b5fd 0%, #7c3aed 100%);
+        color: #ffffff;
+        box-shadow:
+          0 3px 0 #4c1d95,
+          0 5px 10px rgba(124, 58, 237, 0.35);
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .btn-row button {
+        flex: 1;
+        padding: 9px 7px;
+        font-size: 12.5px;
+      }
+
+      #startBtn {
+        background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+        color: #ffffff;
+        box-shadow:
+          0 4px 0 #1e3a8a,
+          0 7px 14px rgba(37, 99, 235, 0.45);
+      }
+
+      #pauseBtn {
+        background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+        color: #ffffff;
+        box-shadow:
+          0 4px 0 #881337,
+          0 7px 14px rgba(225, 29, 72, 0.4);
+      }
+
+      .status-box {
+        margin-top: 11px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(147, 197, 253, 0.25);
+        font-size: 11.5px;
+        color: #e2e8f0;
+        line-height: 1.4;
+        word-break: break-word;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+      }
+
+      .hint {
+        font-size: 10.5px;
+        color: #cbd5e1;
+        margin-top: 3px;
+      }
+
+      /* চিকন/জুম-আউট প্যানেলে আরও টাইট লেআউট */
+      body.compact-zoom {
+        padding: 5px;
+      }
+
+      body.compact-zoom .app-card {
+        padding: 7px;
+        border-radius: 10px;
+      }
+
+      body.compact-zoom .stats-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        padding: 5px;
+      }
+
+      body.compact-zoom textarea {
+        height: 85px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-card">
+      <div class="header-row">
+        <h3>PayPal Invite Runner</h3>
+        <div class="zoom-bar" title="Zoom panel for multi-window view">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="zoom-btn"
+            title="Zoom out"
+          >
+            −
+          </button>
+          <span id="zoomLabel" class="zoom-label" title="Click to reset 100%"
+            >100%</span
+          >
+          <button id="zoomInBtn" type="button" class="zoom-btn" title="Zoom in">
+            +
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-box">
+        <div>
+          <span class="stat-label">Uploaded</span>
+          <span id="totalCount" class="stat-value">0</span>
+        </div>
+        <div>
+          <span class="stat-label">Done</span>
+          <span id="doneCount" class="stat-value done">0</span>
+        </div>
+        <div>
+          <span class="stat-label">Deleted</span>
+          <span id="deletedCount" class="stat-value deleted">0</span>
+        </div>
+        <div>
+          <span class="stat-label">Left</span>
+          <span id="leftCount" class="stat-value left">0</span>
+        </div>
+      </div>
+
+      <label for="fileInput">Upload .txt or .csv (1 email per line)</label>
+      <input id="fileInput" type="file" accept=".txt,.csv" />
+      <div class="hint">.xlsx সরাসরি দেবেন না—.csv বা .txt ব্যবহার করুন।</div>
+
+      <div class="label-row">
+        <label for="emailsArea">Or paste emails (one per line)</label>
+        <div class="mini-actions">
+          <button id="copyEmailsBtn" type="button" class="mini-btn">
+            Copy Emails
+          </button>
+          <button id="clearEmailsBtn" type="button" class="mini-btn">
+            Clear Emails
+          </button>
+          <button id="undoEmailsBtn" type="button" class="mini-btn" disabled>
+            Undo
+          </button>
+        </div>
+      </div>
+      <textarea
+        id="emailsArea"
+        placeholder="email1@gmail.com
+email2@gmail.com"
+      ></textarea>
+
+      <div class="label-row">
+        <label for="startIndexInput">Start from index (0 = first)</label>
+        <button id="resetBtn" type="button" class="mini-btn">Restart</button>
+      </div>
+      <input id="startIndexInput" type="number" min="0" value="0" />
+
+      <label for="batchSizeInput">Auto-logout after (invites)</label>
+      <input id="batchSizeInput" type="number" min="1" value="4" />
+
+      <label for="delayInput">Step delay (ms)</label>
+      <input id="delayInput" type="number" min="200" step="100" value="1200" />
+
+      <div class="btn-row">
+        <button id="startBtn">Start</button>
+        <button id="pauseBtn">Pause</button>
+      </div>
+
+      <div id="statusBox" class="status-box">Idle</div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

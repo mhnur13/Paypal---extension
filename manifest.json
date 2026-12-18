@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "PayPal Invite Runner",
+  "version": "1.1",
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
+  "host_permissions": ["*://*.paypal.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "action": {
+    "default_title": "PayPal Invite Runner"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.paypal.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
